@@ -1,5 +1,11 @@
 load('config.js');
 
+function mostViewed(url) {
+    let full = url.indexOf("http") === 0 ? url : BASE_URL + url;
+    if (full.indexOf("?") !== -1) return full;
+    return full.replace(/\/$/, "") + "/most-viewed";
+}
+
 function sortName(label) {
     if (label === "List order") return "Mặc định";
     if (label === "Date added") return "Mới thêm";
@@ -130,6 +136,7 @@ function execute(url) {
     let book = props.book;
     let groups = book.groups || [];
     let artists = [];
+    let artistActions = [];
     let genres = [];
     for (let i = 0; i < groups.length; i++) {
         let group = groups[i];
@@ -137,16 +144,21 @@ function execute(url) {
         for (let j = 0; j < tags.length; j++) {
             if (group.type === "artist") {
                 artists.push(tags[j].name);
+                artistActions.push({
+                    title: "Artist: " + tags[j].name,
+                    input: mostViewed(tags[j].url),
+                    script: "search.js"
+                });
             } else {
-                genres.push({ title: tags[j].name, input: BASE_URL + tags[j].url, script: "search.js" });
+                genres.push({ title: tags[j].name, input: mostViewed(tags[j].url), script: "search.js" });
             }
         }
     }
 
-    let tags = [];
+    let tags = artistActions;
     let bookTags = book.tags || [];
     for (let k = 0; k < bookTags.length; k++) {
-        tags.push({ title: bookTags[k].name, input: BASE_URL + bookTags[k].url, script: "search.js" });
+        tags.push({ title: bookTags[k].name, input: mostViewed(bookTags[k].url), script: "search.js" });
     }
 
     let stats = props.stats || {};

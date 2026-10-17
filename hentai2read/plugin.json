@@ -2,7 +2,7 @@
   "metadata": {
     "name": "hentai2read-extranew",
     "author": "tantan",
-    "version": 10,
+    "version": 11,
     "source": "https://hentai2read.com",
     "regexp": "hentai2read\\.com/(doujinshi|original|imageset|video|reader)/[^/]+",
     "description": "Đọc truyện trên trang Hentai2read.com",

@@ -1,6 +1,12 @@
 load('config.js');
 
 function addPage(url, page) {
+    if (page === "1") return url;
+    // Tag/artist/category pages paginate by path: /most-viewed/page-2
+    if (/\/(artist|content|category|parody|character|language|publisher|browse)(\/|$)/.test(url)) {
+        let base = url.replace(/[?#].*$/, "").replace(/\/page-\d+$/, "").replace(/\/$/, "");
+        return base + "/page-" + page;
+    }
     return url + (url.indexOf("?") === -1 ? "?" : "&") + "page=" + page;
 }
 
