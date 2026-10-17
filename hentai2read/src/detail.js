@@ -1,10 +1,64 @@
 load('config.js');
 
+function playlistDetail(props, url) {
+    let playlist = props.playlist;
+    let owner = props.owner || {};
+    let info = [];
+    if (playlist.visibility) info.push("<b>Quyền xem:</b> " + playlist.visibility);
+    if (props.count !== undefined && props.count !== null) info.push("<b>Số truyện:</b> " + props.count);
+    if (playlist.views !== undefined && playlist.views !== null) info.push("<b>Lượt xem:</b> " + playlist.views);
+    if (playlist.updated) info.push("<b>Cập nhật:</b> " + playlist.updated);
+
+    let playlistUrl = BASE_URL + playlist.url;
+    return Response.success({
+        name: playlist.name,
+        author: owner.username || "",
+        cover: playlist.covers && playlist.covers.length ? playlist.covers[0] : "",
+        description: playlist.description || "",
+        detail: info.join("<br>"),
+        url: playlistUrl,
+        type: "comic",
+        format: "comic",
+        ongoing: true,
+        nsfw: true,
+        locale: "en",
+        tags: [{ title: "Truyện trong playlist", input: playlistUrl, script: "playlist_books.js" }],
+        genres: [],
+        suggests: [],
+        reviews: [],
+        comments: []
+    });
+}
+
+function loginDetail(url) {
+    return Response.success({
+        name: "Chưa đăng nhập",
+        author: "",
+        cover: "",
+        description: "Bạn cần đăng nhập hentai2read.com để xem playlist.",
+        detail: "Mở hentai2read.com trong trình duyệt của app, đăng nhập, rồi mở lại tab Playlist.",
+        url: url,
+        type: "comic",
+        format: "comic",
+        ongoing: true,
+        nsfw: true,
+        locale: "en",
+        tags: [],
+        genres: [],
+        suggests: [],
+        reviews: [],
+        comments: []
+    });
+}
+
 function execute(url) {
     url = normalizeUrl(url);
     let response = fetch(url);
     if (!response.ok) return Response.error("HTTP " + response.status);
-    let props = pageProps(response.text());
+    let data = pageData(response.text());
+    let props = data ? data.props : null;
+    if (data && data.component === "Auth/Sign") return loginDetail(url);
+    if (data && data.component === "Playlists/Show" && props && props.playlist) return playlistDetail(props, url);
     if (!props || !props.book) return Response.error("Không đọc được thông tin truyện");
 
     let book = props.book;

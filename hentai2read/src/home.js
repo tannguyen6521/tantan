@@ -2,6 +2,7 @@ load('config.js');
 
 function execute() {
     return Response.success([
+        { title: "Playlist", input: BASE_URL + "/feed/playlists", script: "playlists.js" },
         { title: "Mới cập nhật", input: BASE_URL + "/browse", script: "search.js" },
         { title: "Mới đăng", input: BASE_URL + "/browse/newest", script: "search.js" },
         { title: "Trending", input: BASE_URL + "/browse/trending", script: "search.js" },
