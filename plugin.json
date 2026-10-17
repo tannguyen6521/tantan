@@ -13,7 +13,19 @@
       "locale": "en_US",
       "source": "https://nhentai.net",
       "icon": "https://raw.githubusercontent.com/tannguyen6521/tantan/main/nhentai/icon.png",
-      "description": "Đọc nHentai",
+      "description": "Đọc nHentai SelfHost",
+      "tag": "nsfw"
+    },
+    {
+      "name": "hentai2read-extranew",
+      "author": "vBook",
+      "path": "https://raw.githubusercontent.com/tannguyen6521/tantan/main/hentai2read/plugin.zip",
+      "version": 2,
+      "type": "comic",
+      "locale": "vi_VN",
+      "source": "https://hentai2read.com",
+      "icon": "https://raw.githubusercontent.com/tannguyen6521/tantan/main/hentai2read/icon.png",
+      "description": "Đọc Hentai2Read SelfHost",
       "tag": "nsfw"
     }
   ]
