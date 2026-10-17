@@ -2,21 +2,29 @@
   "metadata": {
     "name": "hentai2read-extranew",
     "author": "Nhocconsr",
-    "version": 3,
+    "version": 4,
     "source": "https://hentai2read.com",
-    "regexp": "(www.)?hentai2read.com/[^/]+/?",
+    "regexp": "hentai2read\\.com/(doujinshi|original|imageset|video|reader)/[^/]+",
     "description": "Đọc truyện trên trang Hentai2read.com",
-    "locale": "vi_VN",
+    "locale": "en",
     "language": "javascript",
     "type": "comic",
-    "tag": "nsfw"
+    "nsfw": true
   },
   "script": {
     "home": "home.js",
     "genre": "genre.js",
-    "detail": "detail.js",
     "search": "search.js",
+    "detail": "detail.js",
     "toc": "toc.js",
     "chap": "chap.js"
+  },
+  "config": {
+    "DOMAIN": {
+      "title": "Domain",
+      "default": "https://hentai2read.com",
+      "mode": "input",
+      "format": "text"
+    }
   }
 }
