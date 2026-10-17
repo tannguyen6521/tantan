@@ -49,8 +49,8 @@ function playlistDetail(props, url) {
         ongoing: true,
         nsfw: true,
         locale: "en",
-        tags: [{ title: "Truyện trong playlist", input: playlistUrl, script: "playlist_books.js" }],
-        genres: sortActions(playlist.sorts),
+        tags: [],
+        genres: [{ title: "Truyện trong playlist", input: playlistUrl, script: "playlist_books.js" }].concat(sortActions(playlist.sorts)),
         suggests: [],
         reviews: [],
         comments: []
@@ -71,8 +71,8 @@ function historyDetail(props, url) {
         ongoing: true,
         nsfw: true,
         locale: "en",
-        tags: [{ title: "Lịch sử đọc", input: url, script: "playlist_books.js" }],
-        genres: [],
+        tags: [],
+        genres: [{ title: "Lịch sử đọc", input: url, script: "playlist_books.js" }],
         suggests: [],
         reviews: [],
         comments: []
@@ -137,29 +137,31 @@ function execute(url) {
     let groups = book.groups || [];
     let artists = [];
     let artistActions = [];
-    let genres = [];
+    let groupActions = [];
     for (let i = 0; i < groups.length; i++) {
         let group = groups[i];
-        let tags = group.tags || [];
-        for (let j = 0; j < tags.length; j++) {
+        let groupTags = group.tags || [];
+        for (let j = 0; j < groupTags.length; j++) {
             if (group.type === "artist") {
-                artists.push(tags[j].name);
+                artists.push(groupTags[j].name);
                 artistActions.push({
-                    title: "Artist: " + tags[j].name,
-                    input: mostViewed(tags[j].url),
+                    title: "Artist: " + groupTags[j].name,
+                    input: mostViewed(groupTags[j].url),
                     script: "search.js"
                 });
             } else {
-                genres.push({ title: tags[j].name, input: mostViewed(tags[j].url), script: "search.js" });
+                groupActions.push({ title: groupTags[j].name, input: mostViewed(groupTags[j].url), script: "search.js" });
             }
         }
     }
 
-    let tags = artistActions;
+    let genres = [];
+    for (let a = 0; a < artistActions.length; a++) genres.push(artistActions[a]);
     let bookTags = book.tags || [];
     for (let k = 0; k < bookTags.length; k++) {
-        tags.push({ title: bookTags[k].name, input: mostViewed(bookTags[k].url), script: "search.js" });
+        genres.push({ title: bookTags[k].name, input: mostViewed(bookTags[k].url), script: "search.js" });
     }
+    for (let b = 0; b < groupActions.length; b++) genres.push(groupActions[b]);
 
     let stats = props.stats || {};
     let preview = props.preview || {};
@@ -188,7 +190,7 @@ function execute(url) {
         ongoing: !(book.status && book.status.label === "Completed"),
         nsfw: true,
         locale: "en",
-        tags: tags,
+        tags: [],
         genres: genres,
         suggests: [],
         reviews: [],
