@@ -18,6 +18,7 @@ function execute(url, page) {
         let info = [];
         if (b.typeLabel) info.push(b.typeLabel);
         if (b.chapters) info.push(b.chapters + " chương");
+        if (b.readAgo) info.push("Đã mở " + b.readAgo);
         data.push({
             name: b.title,
             cover: b.cover,

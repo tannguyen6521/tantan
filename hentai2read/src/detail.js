@@ -1,5 +1,26 @@
 load('config.js');
 
+function sortName(label) {
+    if (label === "List order") return "Mặc định";
+    if (label === "Date added") return "Mới thêm";
+    if (label === "Recently updated") return "Mới cập nhật";
+    if (label === "Title") return "Tên A-Z";
+    if (label === "Most viewed") return "Xem nhiều";
+    return label;
+}
+
+function sortActions(sorts) {
+    let actions = [];
+    for (let i = 0; i < (sorts || []).length; i++) {
+        actions.push({
+            title: "Sắp xếp: " + sortName(sorts[i].label),
+            input: BASE_URL + sorts[i].url,
+            script: "playlist_books.js"
+        });
+    }
+    return actions;
+}
+
 function playlistDetail(props, url) {
     let playlist = props.playlist;
     let owner = props.owner || {};
@@ -23,6 +44,28 @@ function playlistDetail(props, url) {
         nsfw: true,
         locale: "en",
         tags: [{ title: "Truyện trong playlist", input: playlistUrl, script: "playlist_books.js" }],
+        genres: sortActions(playlist.sorts),
+        suggests: [],
+        reviews: [],
+        comments: []
+    });
+}
+
+function historyDetail(props, url) {
+    let owner = props && props.auth ? props.auth.username : "";
+    return Response.success({
+        name: "Lịch sử đọc",
+        author: owner,
+        cover: "",
+        description: "Truyện bạn đã mở gần đây.",
+        detail: "",
+        url: url,
+        type: "comic",
+        format: "comic",
+        ongoing: true,
+        nsfw: true,
+        locale: "en",
+        tags: [{ title: "Lịch sử đọc", input: url, script: "playlist_books.js" }],
         genres: [],
         suggests: [],
         reviews: [],
@@ -80,6 +123,7 @@ function execute(url) {
     let props = data ? data.props : null;
     if (data && data.component === "Auth/Sign") return loginDetail(url);
     if (data && data.component === "Playlists/Index") return feedDetail(props, url);
+    if (data && data.component === "History/Index") return historyDetail(props, url);
     if (data && data.component === "Playlists/Show" && props && props.playlist) return playlistDetail(props, url);
     if (!props || !props.book) return Response.error("Không đọc được thông tin truyện");
 
