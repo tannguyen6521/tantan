@@ -1,34 +1,9 @@
 load('config.js');
+load('books.js');
 
-function execute(url, page) {
-    url = normalizeUrl(url);
-    page = page || "1";
-
-    let fetchUrl = url + (url.indexOf("?") === -1 ? "?" : "&") + "page=" + page;
-    let response = fetch(fetchUrl);
-    if (!response.ok) return Response.error("HTTP " + response.status);
-    let props = pageProps(response.text());
-    if (!props || !props.books) return Response.error("Không đọc được playlist");
-
-    let books = props.books;
-    let list = books.data || [];
-    let data = [];
-    for (let i = 0; i < list.length; i++) {
-        let b = list[i];
-        let info = [];
-        if (b.typeLabel) info.push(b.typeLabel);
-        if (b.chapters) info.push(b.chapters + " chương");
-        if (b.readAgo) info.push("Đã mở " + b.readAgo);
-        data.push({
-            name: b.title,
-            cover: b.cover,
-            link: BASE_URL + b.url,
-            description: info.join(" • "),
-            tag: b.isNew ? "New" : (b.isHot ? "Hot" : "")
-        });
-    }
-
-    let next = books.page < books.lastPage ? (parseInt(books.page, 10) + 1).toString() : "";
+function listPage(books) {
+    let data = playlistBookItems(books);
+    let next = playlistNextPage(books);
     if (data.length === 0) {
         data.push({
             name: "Playlist trống",
@@ -39,5 +14,33 @@ function execute(url, page) {
         });
         next = "";
     }
-    return Response.success(data, next);
+    return { data: data, next: next };
+}
+
+function execute(url, page) {
+    url = normalizeUrl(url);
+    page = page || "1";
+
+    let fetchUrl = url + (url.indexOf("?") === -1 ? "?" : "&") + "page=" + page;
+    let response = fetch(fetchUrl);
+    if (response.status === 401 || response.status === 403) return notLoggedIn();
+    if (!response.ok) return Response.error("HTTP " + response.status);
+
+    let data = pageData(response.text());
+    if (data && data.component === "Auth/Sign") return notLoggedIn();
+    let props = data ? data.props : null;
+    if (!props || !props.books) return Response.error("Không đọc được playlist");
+
+    let result = listPage(props.books);
+    return Response.success(result.data, result.next);
+}
+
+function notLoggedIn() {
+    return Response.success([{
+        name: "Chưa đăng nhập",
+        cover: "",
+        link: BASE_URL + "/login",
+        description: "Đăng nhập hentai2read.com để xem playlist",
+        tag: ""
+    }]);
 }

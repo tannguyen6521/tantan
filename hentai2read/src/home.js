@@ -3,6 +3,8 @@ load('config.js');
 function execute() {
     return Response.success([
         { title: "Playlist", input: BASE_URL + "/feed/playlists", script: "playlists.js" },
+        { title: "Favorites", input: "", script: "favorites.js" },
+        { title: "History", input: BASE_URL + "/feed/history", script: "playlist_books.js" },
         { title: "Mới cập nhật", input: BASE_URL + "/browse", script: "search.js" },
         { title: "Mới đăng", input: BASE_URL + "/browse/newest", script: "search.js" },
         { title: "Trending", input: BASE_URL + "/browse/trending", script: "search.js" },
