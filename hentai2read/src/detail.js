@@ -51,6 +51,27 @@ function loginDetail(url) {
     });
 }
 
+function feedDetail(props, url) {
+    return Response.success({
+        name: "Playlist",
+        author: props && props.owner ? props.owner : "",
+        cover: "",
+        description: "Bạn chưa có playlist nào.",
+        detail: "Tạo playlist trên hentai2read.com rồi mở lại tab Playlist.",
+        url: url,
+        type: "comic",
+        format: "comic",
+        ongoing: true,
+        nsfw: true,
+        locale: "en",
+        tags: [],
+        genres: [],
+        suggests: [],
+        reviews: [],
+        comments: []
+    });
+}
+
 function execute(url) {
     url = normalizeUrl(url);
     let response = fetch(url);
@@ -58,6 +79,7 @@ function execute(url) {
     let data = pageData(response.text());
     let props = data ? data.props : null;
     if (data && data.component === "Auth/Sign") return loginDetail(url);
+    if (data && data.component === "Playlists/Index") return feedDetail(props, url);
     if (data && data.component === "Playlists/Show" && props && props.playlist) return playlistDetail(props, url);
     if (!props || !props.book) return Response.error("Không đọc được thông tin truyện");
 

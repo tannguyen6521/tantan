@@ -10,18 +10,6 @@ function notLoggedIn() {
     }]);
 }
 
-function readProps(response) {
-    let text = response.text();
-    let data = pageData(text);
-    if (data) return data;
-    try {
-        let json = JSON.parse(text);
-        if (json && json.props) return json;
-    } catch (error) {
-    }
-    return null;
-}
-
 function playlistItems(props) {
     let list = props.playlists || [];
     let data = [];
@@ -50,38 +38,8 @@ function playlistItems(props) {
     return data;
 }
 
-function isLoggedIn(data) {
-    return data && data.component !== "Auth/Sign" && data.props && (data.props.auth || data.props.playlists);
-}
-
 function execute() {
-    let url = BASE_URL + "/feed/playlists";
-    let response = fetch(url);
-    if (response.status === 401 || response.status === 403) return notLoggedIn();
-    if (!response.ok) return Response.error("HTTP " + response.status);
-
-    let data = readProps(response);
-    if (isLoggedIn(data)) {
-        return Response.success(playlistItems(data.props), "");
-    }
-
-    // The app may keep the site session in the extension cookie store instead
-    // of the HTTP client's jar; retry with those cookies before giving up.
-    let cookie = "";
-    try {
-        cookie = String(localCookie.getCookie() || "");
-    } catch (error) {
-    }
-    if (cookie && cookie.indexOf("=") !== -1) {
-        let retry = fetch(url, { headers: { Cookie: cookie } });
-        if (retry.status === 401 || retry.status === 403) return notLoggedIn();
-        if (retry.ok) {
-            let retryData = readProps(retry);
-            if (isLoggedIn(retryData)) {
-                return Response.success(playlistItems(retryData.props), "");
-            }
-        }
-    }
-
-    return notLoggedIn();
+    let data = fetchAuthedPage(BASE_URL + "/feed/playlists");
+    if (!data || !data.props || !data.props.auth) return notLoggedIn();
+    return Response.success(playlistItems(data.props), "");
 }

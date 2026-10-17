@@ -27,3 +27,46 @@ function pageProps(html) {
     var data = pageData(html);
     return data ? data.props : null;
 }
+
+function responseData(response) {
+    let text = response.text();
+    let data = pageData(text);
+    if (data) return data;
+    try {
+        let json = JSON.parse(text);
+        if (json && json.props) return json;
+    } catch (error) {
+    }
+    return null;
+}
+
+// Fetch an authenticated Inertia page. Returns the page data (component +
+// props) when the session is valid, or null when the user is logged out.
+// Falls back to the extension cookie store if the HTTP client has no session.
+function fetchAuthedPage(url) {
+    try {
+        let response = fetch(url);
+        if (response.ok) {
+            let data = responseData(response);
+            if (data && data.props && data.props.auth) return data;
+        }
+    } catch (error) {
+    }
+
+    let cookie = "";
+    try {
+        cookie = String(localCookie.getCookie() || "");
+    } catch (error) {
+    }
+    if (cookie && cookie.indexOf("=") !== -1) {
+        try {
+            let retry = fetch(url, { headers: { Cookie: cookie } });
+            if (retry.ok) {
+                let data = responseData(retry);
+                if (data && data.props && data.props.auth) return data;
+            }
+        } catch (error) {
+        }
+    }
+    return null;
+}

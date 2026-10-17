@@ -28,5 +28,15 @@ function execute(url, page) {
     }
 
     let next = books.page < books.lastPage ? (parseInt(books.page, 10) + 1).toString() : "";
+    if (data.length === 0) {
+        data.push({
+            name: "Playlist trống",
+            cover: "",
+            link: BASE_URL + "/feed/playlists",
+            description: "Chưa có truyện trong playlist này",
+            tag: ""
+        });
+        next = "";
+    }
     return Response.success(data, next);
 }
