@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "name": "nHentai",
+    "name": "nHentai-extranew",
     "author": "tantan",
-    "version": 7,
+    "version": 8,
     "source": "https://nhentai.net",
     "regexp": "(www.)?nhentai.net/g/\\d+/?$",
     "description": "Đọc nHentai",

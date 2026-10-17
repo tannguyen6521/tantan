@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "name": "Hentai2Read",
+    "name": "hentai2read-extranew",
     "author": "Nhocconsr",
-    "version": 2,
+    "version": 3,
     "source": "https://hentai2read.com",
     "regexp": "(www.)?hentai2read.com/[^/]+/?",
     "description": "Đọc truyện trên trang Hentai2read.com",
