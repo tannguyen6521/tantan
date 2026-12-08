@@ -3,8 +3,84 @@
 // but /api/v2/* and the image CDN answer normally — so every script talks to the API.
 let BASE_URL = "https://nhentai.net";
 let API_URL = BASE_URL + "/api/v2";
+try {
+    if (API_PROXY) API_URL = API_PROXY;
+} catch (error) {
+}
 let IMG_URL = "https://i.nhentai.net";
 let THUMB_URL = "https://t.nhentai.net";
+
+let API_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Referer": BASE_URL + "/"
+};
+
+function parseJson(response) {
+    if (!response) return null;
+    let text = "";
+    try {
+        text = String(response.text() || "").replace(/^\s+/, "");
+    } catch (error) {
+        return null;
+    }
+    if (!text || text.charAt(0) !== "{") return null;
+    try {
+        return JSON.parse(text);
+    } catch (error) {
+        return null;
+    }
+}
+
+function extensionCookie() {
+    try {
+        return String(localCookie.getCookie() || "");
+    } catch (error) {
+        return "";
+    }
+}
+
+function browserJson(url) {
+    let browser = null;
+    try {
+        browser = Engine.newBrowser();
+        browser.launch(url, 20000);
+        let text = String(browser.callJs("document.body ? document.body.innerText : ''", 5000) || "").replace(/^\s+/, "");
+        if (!text || text.charAt(0) !== "{") return null;
+        return JSON.parse(text);
+    } catch (error) {
+        return null;
+    } finally {
+        if (browser) {
+            try {
+                browser.close();
+            } catch (error) {
+            }
+        }
+    }
+}
+
+// GET JSON from the API: normal request -> cookie retry -> WebView challenge fallback.
+function fetchJson(url) {
+    let data = parseJson(fetch(url, { headers: API_HEADERS }));
+    if (data) return data;
+
+    let cookie = extensionCookie();
+    if (cookie && cookie.indexOf("=") !== -1) {
+        let headers = {
+            "User-Agent": API_HEADERS["User-Agent"],
+            "Accept": API_HEADERS["Accept"],
+            "Accept-Language": API_HEADERS["Accept-Language"],
+            "Referer": API_HEADERS["Referer"],
+            "Cookie": cookie
+        };
+        data = parseJson(fetch(url, { headers: headers }));
+        if (data) return data;
+    }
+
+    return browserJson(url);
+}
 
 // Rewrite an incoming url's host to BASE_URL, keeping path/query.
 function normalizeUrl(url) {
@@ -48,9 +124,8 @@ function toListItem(g) {
 
 // Fetch one listing endpoint and turn it into a vBook page.
 function listResult(api, page) {
-    let response = fetch(api);
-    if (!response.ok) return Response.error("HTTP " + response.status);
-    let json = response.json();
+    let json = fetchJson(api);
+    if (!json) return Response.error("Không tải được dữ liệu (Cloudflare?)");
     let result = json.result || [];
     let data = [];
     for (let i = 0; i < result.length; i++) data.push(toListItem(result[i]));

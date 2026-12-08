@@ -3,9 +3,8 @@ function execute(url) {
     let id = galleryId(url);
     if (!id) return Response.error("Không tìm thấy ID gallery");
 
-    let response = fetch(API_URL + "/galleries/" + id);
-    if (!response.ok) return Response.error("HTTP " + response.status);
-    let g = response.json();
+    let g = fetchJson(API_URL + "/galleries/" + id);
+    if (!g) return Response.error("Không tải được dữ liệu (Cloudflare?)");
 
     let tags = [];
     let other = [];
